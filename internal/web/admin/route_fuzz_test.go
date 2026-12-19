@@ -8,7 +8,7 @@ var knownAdminRoutes = map[string]struct{}{
 	"/admin/": {}, "/admin/login": {}, "/admin/logout": {}, "/admin/password": {},
 	"/admin/submissions": {}, "/admin/submissions/{id}": {}, "/admin/submissions/{id}/approve": {}, "/admin/submissions/{id}/reject": {},
 	"/admin/sentences": {}, "/admin/sentences/new": {}, "/admin/sentences/{uuid}": {}, "/admin/sentences/{uuid}/disable": {}, "/admin/sentences/{uuid}/enable": {},
-	"/admin/categories": {}, "/admin/categories/new": {}, "/admin/categories/{code}": {}, "/admin/categories/{code}/disable": {}, "/admin/categories/{code}/enable": {},
+	"/admin/categories": {}, "/admin/categories/create/new": {}, "/admin/categories/{code}": {}, "/admin/categories/{code}/disable": {}, "/admin/categories/{code}/enable": {},
 	"/admin/users": {}, "/admin/users/{id}/reset-password": {}, "/admin/users/{id}/disable": {}, "/admin/users/{id}/enable": {},
 	"/admin/settings": {},
 	"unmatched":       {},

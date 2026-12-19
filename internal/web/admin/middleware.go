@@ -73,7 +73,7 @@ func (h *handler) allowForPath(path string) string {
 		return "GET, HEAD, POST, OPTIONS"
 	case "/admin/sentences/{uuid}/disable", "/admin/sentences/{uuid}/enable":
 		return "POST, OPTIONS"
-	case "/admin/categories/new":
+	case "/admin/categories/create/new":
 		return "GET, HEAD, OPTIONS"
 	case "/admin/categories":
 		return "GET, HEAD, POST, OPTIONS"

@@ -8,6 +8,13 @@
 <label>内容 <textarea name="content" rows="4" required>{{.Data.Form.Content}}</textarea></label>
 <label>分类
 <select name="category" required>
+{{$categoryAvailable := false}}
+{{range .Data.Categories}}
+{{if eq .Code $.Data.Form.Category}}{{$categoryAvailable = true}}{{break}}{{end}}
+{{end}}
+{{if not $categoryAvailable}}
+<option value="" selected disabled>{{if .Data.Form.Category}}当前分类不可用，请选择启用分类{{else}}请选择分类{{end}}</option>
+{{end}}
 {{range .Data.Categories}}
 <option value="{{.Code}}"{{if eq .Code $.Data.Form.Category}} selected{{end}}>{{.Name}} ({{.Code}})</option>
 {{end}}

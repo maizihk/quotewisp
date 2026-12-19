@@ -37,7 +37,7 @@ docker run -d \
   -e COOKIE_SECURE=false \
   -v quotewisp-data:/var/lib/quotewisp \
   --tmpfs /tmp:rw,noexec,nosuid,size=256m,uid=65532,gid=65532,mode=0700 \
-  maizihk/quotewisp:v1.0.1
+  maizihk/quotewisp:v1.0.2
 ```
 
 浏览器打开 `http://localhost:8080` 即可看到首页。
@@ -98,7 +98,7 @@ curl 'http://localhost:8080/api/v1?categories=original'
 更新前先备份数据卷。然后拉取新镜像并重新创建容器，继续挂载原来的 `quotewisp-data`：
 
 ```bash
-docker pull maizihk/quotewisp:v1.0.1
+docker pull maizihk/quotewisp:v1.0.2
 docker stop quotewisp
 docker rename quotewisp quotewisp-old
 ```
@@ -121,7 +121,7 @@ docker rm quotewisp-old
 
 - [在线演示](https://sent.andan.me/)
 - [Docker Hub 镜像](https://hub.docker.com/r/maizihk/quotewisp)
-- [v1.0.1 发布说明](https://github.com/maizihk/quotewisp/releases/tag/v1.0.1)
+- [v1.0.2 发布说明](https://github.com/maizihk/quotewisp/releases/tag/v1.0.2)
 - [导入文件格式](docs/import-format.md)
 
 ## 许可与数据来源

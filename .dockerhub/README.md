@@ -26,7 +26,7 @@ docker run -d \
   -e COOKIE_SECURE=false \
   -v quotewisp-data:/var/lib/quotewisp \
   --tmpfs /tmp:rw,noexec,nosuid,size=256m,uid=65532,gid=65532,mode=0700 \
-  maizihk/quotewisp:v1.0.1
+  maizihk/quotewisp:v1.0.2
 ```
 
 浏览器打开 `http://localhost:8080` 即可使用。
@@ -73,7 +73,7 @@ curl 'http://localhost:8080/api/v1?categories=original'
 
 请始终挂载 `quotewisp-data`，管理员账号、语句、站点设置和应用密钥都会保存在其中。
 
-升级前停止容器并备份完整数据卷。拉取新版本后重新创建容器，继续挂载原来的数据卷。建议使用 `v1.0.1` 这样的明确版本标签。
+升级前停止容器并备份完整数据卷。拉取新版本后重新创建容器，继续挂载原来的数据卷。建议使用 `v1.0.2` 这样的明确版本标签。
 
 完整说明和更新记录请查看 [GitHub 项目主页](https://github.com/maizihk/quotewisp)。
 

@@ -103,8 +103,8 @@ func Parse(ctx context.Context, r io.Reader) (Dataset, error) {
 	if _, err := d.Token(); err != nil {
 		return out, problem("invalid-json", "malformed JSON")
 	}
-	if !seen["sentences"] || len(out.Sentences) == 0 {
-		return out, problem("validation", "sentences must contain at least one item")
+	if !seen["sentences"] {
+		return out, problem("validation", "sentences is required")
 	}
 	if _, err := d.Token(); err != io.EOF {
 		return out, problem("invalid-json", "trailing data or malformed JSON")
@@ -713,38 +713,38 @@ func run(ctx context.Context, db *sql.DB, data Dataset, dry bool, receipt func(*
 			return sum, e
 		}
 	}
-	// One additional scan preserves the legacy corruption check: malformed or
-	// uppercase stored UUIDs that normalize to an input UUID must still conflict.
-	// Unrelated damaged rows do not make an otherwise valid import fail.
-	caseMismatch := "s.uuid COLLATE BINARY <> LOWER(s.uuid)"
-
-	malformed := "LENGTH(s.uuid) <> 36 OR SUBSTR(s.uuid,9,1) <> '-' OR SUBSTR(s.uuid,14,1) <> '-' OR SUBSTR(s.uuid,19,1) <> '-' OR SUBSTR(s.uuid,24,1) <> '-' OR " + caseMismatch
-	rows, e := tx.QueryContext(ctx, "SELECT s.uuid FROM sentences s JOIN categories c ON c.id=s.category_id WHERE "+malformed)
-	if e != nil {
-		return sum, problem("database", "sentence lookup failed")
-	}
-	for rows.Next() {
-		var raw string
-		if e = rows.Scan(&raw); e != nil {
+	if len(wanted) > 0 {
+		// Malformed or uppercase stored UUIDs that normalize to a UUID in the
+		// input must still conflict.
+		caseMismatch := "s.uuid COLLATE BINARY <> LOWER(s.uuid)"
+		malformed := "LENGTH(s.uuid) <> 36 OR SUBSTR(s.uuid,9,1) <> '-' OR SUBSTR(s.uuid,14,1) <> '-' OR SUBSTR(s.uuid,19,1) <> '-' OR SUBSTR(s.uuid,24,1) <> '-' OR " + caseMismatch
+		rows, e := tx.QueryContext(ctx, "SELECT s.uuid FROM sentences s JOIN categories c ON c.id=s.category_id WHERE "+malformed)
+		if e != nil {
+			return sum, problem("database", "sentence lookup failed")
+		}
+		for rows.Next() {
+			var raw string
+			if e = rows.Scan(&raw); e != nil {
+				rows.Close()
+				return sum, problem("database", "sentence scan failed")
+			}
+			normalized := strings.ReplaceAll(strings.ToLower(raw), "-", "")
+			if len(normalized) != 32 {
+				continue
+			}
+			key := normalized[:8] + "-" + normalized[8:12] + "-" + normalized[12:16] + "-" + normalized[16:20] + "-" + normalized[20:]
+			if wanted[key] {
+				rows.Close()
+				return sum, problem("conflict", "database UUID for related record is not canonical")
+			}
+		}
+		if e = rows.Err(); e != nil {
 			rows.Close()
-			return sum, problem("database", "sentence scan failed")
+			return sum, problem("database", "sentence lookup failed")
 		}
-		normalized := strings.ReplaceAll(strings.ToLower(raw), "-", "")
-		if len(normalized) != 32 {
-			continue
+		if e = rows.Close(); e != nil {
+			return sum, problem("database", "sentence lookup failed")
 		}
-		key := normalized[:8] + "-" + normalized[8:12] + "-" + normalized[12:16] + "-" + normalized[16:20] + "-" + normalized[20:]
-		if wanted[key] {
-			rows.Close()
-			return sum, problem("conflict", "database UUID for related record is not canonical")
-		}
-	}
-	if e = rows.Err(); e != nil {
-		rows.Close()
-		return sum, problem("database", "sentence lookup failed")
-	}
-	if e = rows.Close(); e != nil {
-		return sum, problem("database", "sentence lookup failed")
 	}
 	var additions []Sentence
 	for _, s := range data.Sentences {

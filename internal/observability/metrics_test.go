@@ -45,11 +45,15 @@ func (w blockWriter) Write(p []byte) (int, error) {
 func TestMetricsBoundLabelsAndRuntime(t *testing.T) {
 	m := NewMetrics()
 	m.ObserveHTTP("PATCH", "/attacker/uuid", 418, time.Second)
+	m.ObserveHTTP("GET", "/admin/categories/create/new", 200, time.Millisecond)
 	var b bytes.Buffer
 	m.WritePrometheus(&b)
 	s := b.String()
 	if !strings.Contains(s, `method="OTHER",route="unmatched",status="418"`) {
 		t.Fatalf("bounded labels missing: %s", s)
+	}
+	if !strings.Contains(s, `method="GET",route="/admin/categories/create/new",status="200"`) {
+		t.Fatal("category creation form route missing")
 	}
 	if strings.Contains(s, "attacker") {
 		t.Fatal("raw path leaked into metric")

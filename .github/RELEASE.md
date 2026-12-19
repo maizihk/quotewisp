@@ -18,7 +18,7 @@
 2. 对该标签运行：
 
    ```sh
-   gh workflow run ci.yml --repo maizihk/quotewisp --ref v1.0.1 -f publish=true
+   gh workflow run ci.yml --repo maizihk/quotewisp --ref v1.0.2 -f publish=true
    ```
 
 3. 等待 quality、fuzz、integration、image 全部通过。publish 会构建并推送镜像，再按 digest 拉取，检查版本信息、API/Web 与 SQLite 持久化。

@@ -43,6 +43,16 @@ func TestParseFormatHitokotoDuplicateAndConflictUseNativeRules(t *testing.T) {
 	}
 }
 
+func TestParseFormatHitokotoAllowsEmptyArray(t *testing.T) {
+	d, err := ParseFormat(context.Background(), strings.NewReader(`[]`), FormatHitokoto)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(d.Categories) != 0 || len(d.Sentences) != 0 || d.InputCount != 0 || d.DeduplicatedCount != 0 {
+		t.Fatalf("expected an empty dataset, got %+v", d)
+	}
+}
+
 func TestParseFormatHitokotoRejectsMalformedCoreAndDuplicateKeys(t *testing.T) {
 	tests := map[string]string{
 		"root object":     `{}`,

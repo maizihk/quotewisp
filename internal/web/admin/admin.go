@@ -129,7 +129,7 @@ var routeRules = []struct {
 	{regexp.MustCompile(`^/admin/sentences/[0-9a-f-]{36}/enable$`), "/admin/sentences/{uuid}/enable"},
 	{regexp.MustCompile(`^/admin/sentences/[0-9a-f-]{36}$`), "/admin/sentences/{uuid}"},
 	{regexp.MustCompile(`^/admin/sentences$`), "/admin/sentences"},
-	{regexp.MustCompile(`^/admin/categories/new$`), "/admin/categories/new"},
+	{regexp.MustCompile(`^/admin/categories/create/new$`), "/admin/categories/create/new"},
 	{regexp.MustCompile(`^/admin/categories/[a-z0-9][a-z0-9_-]*/disable$`), "/admin/categories/{code}/disable"},
 	{regexp.MustCompile(`^/admin/categories/[a-z0-9][a-z0-9_-]*/enable$`), "/admin/categories/{code}/enable"},
 	{regexp.MustCompile(`^/admin/categories/[a-z0-9][a-z0-9_-]*$`), "/admin/categories/{code}"},

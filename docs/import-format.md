@@ -49,9 +49,9 @@ sentence-api import --file sentences.json --dry-run
 | 字段 | 必填 | 类型 | 约束 |
 | --- | --- | --- | --- |
 | `categories` | 否 | 对象数组 | 省略或空数组表示不创建分类，不接受 `null` |
-| `sentences` | 是 | 对象数组 | 至少一条，不设置条数上限 |
+| `sentences` | 是 | 对象数组 | 接受空数组，不接受 `null`，不设置条数上限 |
 
-首版不提供仅导入分类的文件。首次部署可在同一文件中同时定义分类和语句。
+仅导入分类时，将 `sentences` 写为 `[]`。句库没有已发布语句时，公开导出的原生 JSON 仍可直接导入。两个数组都为空时，导入成功且保持现有数据与版本。
 
 ### 2.2 分类字段
 
@@ -179,7 +179,7 @@ SQLite 文件不可用、数据库不兼容或连接失败时，dry-run 失败�
 
 上传限制由 `IMPORT_MAX_UPLOAD_BYTES` 配置，默认 33554432 字节（32 MiB），最多 1 GiB；与句库总量无关。`IMPORT_UPLOAD_TTL` 默认 30 分钟，`IMPORT_TIMEOUT` 默认 120 秒。上传完成后，解析、预览和正式导入由单个后台 worker 执行；同一实例仅允许一个待确认或执行中的任务。确认前可取消预览。
 
-Hitokoto 输入为 JSON 对象数组，例如：
+Hitokoto 输入为 JSON 对象数组。空数组 `[]` 也可导入，数据与版本保持不变。以下是含一条语句的示例。
 
 ```json
 [{"uuid":"930bb316-a56b-49b5-879e-a322271c91de","hitokoto":"这是用户自行提供的示例。","type":"a","from":"示例","from_who":null}]

@@ -104,11 +104,7 @@ func (s *Store) GetSentence(ctx context.Context, uuid string) (Sentence, error) 
 		JOIN categories c ON c.id = s.category_id
 		LEFT JOIN submissions sub ON sub.sentence_id = s.id
 		WHERE s.uuid = ?`, uuid)
-	item, err := scanSentenceWithSubmission(row)
-	if errors.Is(err, sql.ErrNoRows) {
-		return Sentence{}, ErrNotFound
-	}
-	return item, err
+	return scanSentenceWithSubmission(row)
 }
 
 func (s *Store) CreateSentence(ctx context.Context, f SentenceFields) (string, error) {
@@ -245,6 +241,9 @@ func scanSentenceWithSubmission(row sentenceScanner) (Sentence, error) {
 	if err := row.Scan(&item.ID, &item.UUID, &item.Content, &item.CategoryCode, &item.CategoryName,
 		&item.Source, &item.Author, &item.Length, &item.Status, &published, &item.CreatedAt,
 		&submissionID, &item.SubmitterNickname); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return Sentence{}, ErrNotFound
+		}
 		return Sentence{}, errors.New("scan sentence")
 	}
 	if published.Valid {

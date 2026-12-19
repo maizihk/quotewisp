@@ -197,6 +197,9 @@ func TestRouteName(t *testing.T) {
 		{"/admin/sentences/new", "/admin/sentences/new"},
 		{"/admin/sentences/550e8400-e29b-41d4-a716-446655440000", "/admin/sentences/{uuid}"},
 		{"/admin/categories/original", "/admin/categories/{code}"},
+		{"/admin/categories/new", "/admin/categories/{code}"},
+		{"/admin/categories/create", "/admin/categories/{code}"},
+		{"/admin/categories/create/new", "/admin/categories/create/new"},
 		{"/admin/users/1/disable", "/admin/users/{id}/disable"},
 		{"/admin/users/1/reset-password", "/admin/users/{id}/reset-password"},
 		{"/admin/settings", "/admin/settings"},
@@ -531,6 +534,79 @@ func TestSentenceEditUnchanged(t *testing.T) {
 	out, _ := io.ReadAll(resp.Body)
 	if !strings.Contains(string(out), "无变化") {
 		t.Fatalf("body=%s", string(out))
+	}
+}
+
+func TestCategoryNewFormAndNewCodeDetail(t *testing.T) {
+	const (
+		listPath   = "/admin/categories"
+		newPath    = "/admin/categories/create/new"
+		detailPath = "/admin/categories/new"
+	)
+	env := setupEnv(t)
+	env.login(t)
+	missing := env.do(t, http.MethodGet, detailPath, nil, nil)
+	if missing.StatusCode != http.StatusNotFound {
+		t.Fatalf("missing new category status=%d", missing.StatusCode)
+	}
+	form := env.do(t, http.MethodGet, newPath, nil, nil)
+	formBody, _ := io.ReadAll(form.Body)
+	if form.StatusCode != http.StatusOK || !strings.Contains(string(formBody), `action="/admin/categories"`) || !strings.Contains(string(formBody), `name="code"`) {
+		t.Fatalf("new form status=%d body=%s", form.StatusCode, formBody)
+	}
+	created := env.do(t, http.MethodPost, listPath, url.Values{
+		"csrf_token": {csrfFromPage(t, string(formBody))},
+		"code":       {"new"},
+		"name":       {"新分类"},
+		"sort_order": {"7"},
+	}, nil)
+	if loc := created.Header.Get("Location"); created.StatusCode != http.StatusSeeOther || loc != detailPath {
+		t.Fatalf("create status=%d location=%q", created.StatusCode, loc)
+	}
+	list := env.do(t, http.MethodGet, listPath, nil, nil)
+	listBody, _ := io.ReadAll(list.Body)
+	if list.StatusCode != http.StatusOK || !strings.Contains(string(listBody), `href="`+newPath+`"`) || !strings.Contains(string(listBody), `href="`+detailPath+`"`) {
+		t.Fatalf("category list status=%d body=%s", list.StatusCode, listBody)
+	}
+	detail := env.do(t, http.MethodGet, detailPath, nil, nil)
+	detailBody, _ := io.ReadAll(detail.Body)
+	if detail.StatusCode != http.StatusOK || !strings.Contains(string(detailBody), `<h1>新分类</h1>`) || !strings.Contains(string(detailBody), `action="`+detailPath+`"`) {
+		t.Fatalf("new category detail status=%d body=%s", detail.StatusCode, detailBody)
+	}
+	edited := env.do(t, http.MethodPost, detailPath, url.Values{
+		"csrf_token": {csrfFromPage(t, string(detailBody))},
+		"name":       {"分类已编辑"},
+		"sort_order": {"8"},
+	}, nil)
+	if loc := edited.Header.Get("Location"); edited.StatusCode != http.StatusSeeOther || loc != detailPath {
+		t.Fatalf("edit status=%d location=%q", edited.StatusCode, loc)
+	}
+	category, err := env.store.GetCategory(context.Background(), "new")
+	if err != nil || category.Name != "分类已编辑" || category.SortOrder != 8 {
+		t.Fatalf("edited category=%+v err=%v", category, err)
+	}
+
+	for _, tt := range []struct {
+		method, path, allow string
+		status              int
+	}{
+		{http.MethodHead, newPath, "", http.StatusOK},
+		{http.MethodHead, detailPath, "", http.StatusOK},
+		{http.MethodOptions, newPath, "GET, HEAD, OPTIONS", http.StatusNoContent},
+		{http.MethodOptions, detailPath, "GET, HEAD, POST, OPTIONS", http.StatusNoContent},
+		{http.MethodPost, newPath, "GET, HEAD, OPTIONS", http.StatusMethodNotAllowed},
+		{http.MethodPut, detailPath, "GET, HEAD, POST, OPTIONS", http.StatusMethodNotAllowed},
+	} {
+		resp := env.do(t, tt.method, tt.path, nil, nil)
+		if allow := resp.Header.Get("Allow"); resp.StatusCode != tt.status || allow != tt.allow {
+			t.Errorf("%s %s status=%d Allow=%q, want status=%d Allow=%q", tt.method, tt.path, resp.StatusCode, allow, tt.status, tt.allow)
+		}
+		if tt.method == http.MethodHead {
+			body, _ := io.ReadAll(resp.Body)
+			if len(body) != 0 {
+				t.Errorf("HEAD %s returned %d body bytes", tt.path, len(body))
+			}
+		}
 	}
 }
 

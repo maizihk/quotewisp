@@ -154,7 +154,7 @@ func webMetricRoute(route string) bool {
 	switch route {
 	case "/", "/docs", "/submit", "/submit/done", "/dataset", "/dataset/sentences.json", "/dataset/LICENSE.txt", "/static/*":
 		return true
-	case "/admin/", "/admin/login", "/admin/logout", "/admin/submissions", "/admin/submissions/{id}", "/admin/submissions/{id}/approve", "/admin/submissions/{id}/reject", "/admin/sentences", "/admin/sentences/new", "/admin/sentences/{uuid}", "/admin/sentences/{uuid}/disable", "/admin/sentences/{uuid}/enable", "/admin/categories", "/admin/categories/new", "/admin/categories/{code}", "/admin/categories/{code}/disable", "/admin/categories/{code}/enable", "/admin/users", "/admin/users/{id}/reset-password", "/admin/users/{id}/disable", "/admin/users/{id}/enable", "/admin/password", "/admin/settings":
+	case "/admin/", "/admin/login", "/admin/logout", "/admin/submissions", "/admin/submissions/{id}", "/admin/submissions/{id}/approve", "/admin/submissions/{id}/reject", "/admin/sentences", "/admin/sentences/new", "/admin/sentences/{uuid}", "/admin/sentences/{uuid}/disable", "/admin/sentences/{uuid}/enable", "/admin/categories", "/admin/categories/create/new", "/admin/categories/{code}", "/admin/categories/{code}/disable", "/admin/categories/{code}/enable", "/admin/users", "/admin/users/{id}/reset-password", "/admin/users/{id}/disable", "/admin/users/{id}/enable", "/admin/password", "/admin/settings":
 		return true
 	default:
 		return false

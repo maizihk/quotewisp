@@ -92,7 +92,7 @@ func (s *Store) BuildPublicData(ctx context.Context) (*PublicData, error) {
 	}
 	rows.Close()
 
-	recentRows, err := tx.QueryContext(ctx, `SELECT t.uuid, sub.content, c.code, c.name, COALESCE(sub.nickname, ''), sub.reviewed_at
+	recentRows, err := tx.QueryContext(ctx, `SELECT t.uuid, t.content, c.code, c.name, COALESCE(sub.nickname, ''), sub.reviewed_at
 		FROM submissions sub
 		JOIN sentences t ON t.id = sub.sentence_id
 		JOIN categories c ON c.id = t.category_id

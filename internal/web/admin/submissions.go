@@ -31,6 +31,7 @@ type submissionsListPageData struct {
 type submissionDetailPageData struct {
 	basePageData
 	Item       store.Submission
+	Form       store.SentenceFields
 	Categories []store.Category
 }
 
@@ -99,31 +100,7 @@ func (h *handler) getSubmissionDetail(w http.ResponseWriter, r *http.Request) {
 		h.renderer.NotFound(w, r)
 		return
 	}
-	item, err := h.store.GetSubmission(r.Context(), id)
-	if errors.Is(err, store.ErrNotFound) {
-		h.renderer.NotFound(w, r)
-		return
-	}
-	if err != nil {
-		h.logger.Error("admin get submission failed", "admin_id", sessionAdminID(r), "submission_id", id)
-		h.renderer.Error(w, r, http.StatusInternalServerError, "internal-error", "内部错误", "加载详情失败")
-		return
-	}
-	var cats []store.Category
-	if item.Status == store.SubmissionPending {
-		cats, err = h.store.ListCategoriesAdmin(r.Context())
-		if err != nil {
-			h.logger.Error("admin list categories failed", "admin_id", sessionAdminID(r))
-			h.renderer.Error(w, r, http.StatusInternalServerError, "internal-error", "内部错误", "加载分类失败")
-			return
-		}
-		cats = enabledCategories(cats)
-	}
-	h.renderPage(w, r, []string{pageFile("submission_detail")}, "submission_detail", http.StatusOK, submissionDetailPageData{
-		basePageData: h.baseData(r.Context()),
-		Item:         item,
-		Categories:   cats,
-	})
+	h.renderSubmissionDetail(w, r, id, nil, "", http.StatusOK)
 }
 
 func (h *handler) postApprove(w http.ResponseWriter, r *http.Request) {
@@ -155,7 +132,7 @@ func (h *handler) postApprove(w http.ResponseWriter, r *http.Request) {
 
 	_, err = h.store.ApproveSubmission(r.Context(), id, sess.AdminID, edit)
 	if err != nil {
-		h.handleApproveError(w, r, id, sub, err)
+		h.handleApproveError(w, r, id, edit, err)
 		return
 	}
 	h.metrics.Review("approve", "success")
@@ -164,18 +141,18 @@ func (h *handler) postApprove(w http.ResponseWriter, r *http.Request) {
 	redirect(w, r, "/admin/submissions")
 }
 
-func (h *handler) handleApproveError(w http.ResponseWriter, r *http.Request, id uint64, sub store.Submission, err error) {
+func (h *handler) handleApproveError(w http.ResponseWriter, r *http.Request, id uint64, edit *store.SentenceFields, err error) {
 	sess, _ := sessionFrom(r.Context())
 	switch {
 	case errors.Is(err, store.ErrConflict):
 		h.metrics.Review("approve", "conflict")
-		h.renderSubmissionDetail(w, r, id, "已被其他管理员处理", http.StatusConflict)
+		h.renderSubmissionDetail(w, r, id, nil, "已被其他管理员处理", http.StatusConflict)
 	case errors.Is(err, store.ErrDuplicate):
 		h.metrics.Review("approve", "duplicate")
-		h.renderSubmissionDetail(w, r, id, "句库中已有相同语句，请拒绝", http.StatusConflict)
+		h.renderSubmissionDetail(w, r, id, edit, "句库中已有相同语句，请拒绝", http.StatusConflict)
 	case errors.Is(err, store.ErrCategoryDisabled), isValidation(err):
 		h.metrics.Review("approve", "error")
-		h.renderSubmissionDetail(w, r, id, validationMessage(err), http.StatusBadRequest)
+		h.renderSubmissionDetail(w, r, id, edit, validationMessage(err), http.StatusBadRequest)
 	case errors.Is(err, store.ErrNotFound):
 		h.metrics.Review("approve", "error")
 		h.renderer.NotFound(w, r)
@@ -212,10 +189,10 @@ func (h *handler) handleRejectError(w http.ResponseWriter, r *http.Request, id u
 	switch {
 	case errors.Is(err, store.ErrConflict):
 		h.metrics.Review("reject", "conflict")
-		h.renderSubmissionDetail(w, r, id, "已被其他管理员处理", http.StatusConflict)
+		h.renderSubmissionDetail(w, r, id, nil, "已被其他管理员处理", http.StatusConflict)
 	case isValidation(err):
 		h.metrics.Review("reject", "error")
-		h.renderSubmissionDetail(w, r, id, validationMessage(err), http.StatusBadRequest)
+		h.renderSubmissionDetail(w, r, id, nil, validationMessage(err), http.StatusBadRequest)
 	case errors.Is(err, store.ErrNotFound):
 		h.metrics.Review("reject", "error")
 		h.renderer.NotFound(w, r)
@@ -226,21 +203,38 @@ func (h *handler) handleRejectError(w http.ResponseWriter, r *http.Request, id u
 	}
 }
 
-func (h *handler) renderSubmissionDetail(w http.ResponseWriter, r *http.Request, id uint64, flash string, status int) {
+func (h *handler) renderSubmissionDetail(w http.ResponseWriter, r *http.Request, id uint64, edit *store.SentenceFields, flash string, status int) {
 	item, err := h.store.GetSubmission(r.Context(), id)
 	if errors.Is(err, store.ErrNotFound) {
 		h.renderer.NotFound(w, r)
 		return
 	}
 	if err != nil {
+		h.logger.Error("admin get submission failed", "admin_id", sessionAdminID(r), "submission_id", id)
 		h.renderer.Error(w, r, http.StatusInternalServerError, "internal-error", "内部错误", "加载详情失败")
 		return
 	}
-	cats, _ := h.store.ListCategoriesAdmin(r.Context())
 	data := submissionDetailPageData{
 		basePageData: h.baseData(r.Context()),
 		Item:         item,
-		Categories:   enabledCategories(cats),
+	}
+	if item.Status == store.SubmissionPending {
+		cats, err := h.store.ListCategoriesAdmin(r.Context())
+		if err != nil {
+			h.logger.Error("admin list categories failed", "admin_id", sessionAdminID(r))
+			h.renderer.Error(w, r, http.StatusInternalServerError, "internal-error", "内部错误", "加载分类失败")
+			return
+		}
+		data.Categories = enabledCategories(cats)
+		data.Form = store.SentenceFields{
+			Content:      item.Content,
+			CategoryCode: item.CategoryCode,
+			Source:       item.Source,
+			Author:       item.Author,
+		}
+		if edit != nil {
+			data.Form = *edit
+		}
 	}
 	data.Flash = flash
 	h.renderPage(w, r, []string{pageFile("submission_detail")}, "submission_detail", status, data)

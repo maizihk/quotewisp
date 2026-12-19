@@ -39,16 +39,10 @@ type importPageData struct {
 func importData(ctx context.Context, d basePageData, job importjobs.Job) importPageData {
 	p := importPageData{basePageData: d, Job: importView{job}}
 	if job.HasResult {
-		p.InFileDuplicates = job.Result.InputCount - minUint(job.Result.InputCount, job.Result.DeduplicatedCount)
-		p.DatabaseDuplicates = job.Result.DeduplicatedCount - minUint(job.Result.DeduplicatedCount, job.Result.NewSentences)
+		p.InFileDuplicates = job.Result.DeduplicatedCount
+		p.DatabaseDuplicates = job.Result.SkippedCount
 	}
 	return p
-}
-func minUint(a, b uint64) uint64 {
-	if a < b {
-		return a
-	}
-	return b
 }
 
 func (h *handler) getImports(w http.ResponseWriter, r *http.Request) {

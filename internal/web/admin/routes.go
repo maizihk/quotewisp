@@ -26,7 +26,7 @@ func (h *handler) registerRoutes() {
 	h.registerPost(mux, "POST /admin/sentences/{uuid}/enable", h.postSentenceEnable)
 
 	h.registerGet(mux, "GET /admin/categories", h.getCategoriesList)
-	h.registerGet(mux, "GET /admin/categories/new", h.getCategoryNew)
+	h.registerGet(mux, "GET /admin/categories/create/new", h.getCategoryNew)
 	h.registerPost(mux, "POST /admin/categories", h.postCategoryCreate)
 	h.registerGet(mux, "GET /admin/categories/{code}", h.getCategoryDetail)
 	h.registerPost(mux, "POST /admin/categories/{code}", h.postCategoryEdit)

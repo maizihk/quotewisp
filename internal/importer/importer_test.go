@@ -39,7 +39,10 @@ func TestParseStrictJSON(t *testing.T) {
 	tests := map[string]string{
 		"duplicate key":   `{"sentences":[],"sentences":[]}`,
 		"unknown field":   `{"sentences":[],"extra":1}`,
+		"missing array":   `{"categories":[{"code":"x","name":"x"}]}`,
 		"null array":      `{"sentences":null}`,
+		"object array":    `{"sentences":{}}`,
+		"null categories": `{"categories":null,"sentences":[]}`,
 		"trailing":        validInput + ` {}`,
 		"bom":             "\xef\xbb\xbf" + validInput,
 		"bad utf8":        `{"sentences":["` + string([]byte{0xff}) + `"]}`,

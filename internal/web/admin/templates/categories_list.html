@@ -1,7 +1,7 @@
 {{define "categories_list"}}{{template "admin_layout" .}}{{end}}
 {{define "title"}}分类管理{{end}}
 {{define "content"}}
-<div class="page-heading"><div><p class="eyebrow">内容结构</p><h1>分类管理</h1></div><div class="heading-actions"><a class="button" href="/admin/categories/new">新建分类</a></div></div>
+<div class="page-heading"><div><p class="eyebrow">内容结构</p><h1>分类管理</h1></div><div class="heading-actions"><a class="button" href="/admin/categories/create/new">新建分类</a></div></div>
 {{if .Data.Flash}}<p class="flash">{{.Data.Flash}}</p>{{end}}
 <div class="table-shell">
 <table>

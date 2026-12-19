@@ -197,7 +197,7 @@
 | 路径 | 方法 | 说明 |
 | --- | --- | --- |
 | `/admin/categories` | GET | 列表，`sort_order ASC, code ASC`：代码、名称、排序、状态、已发布语句数、停用语句数 |
-| `/admin/categories/new` | GET | 新建表单 |
+| `/admin/categories/create/new` | GET | 新建表单 |
 | `/admin/categories` | POST | 新建：代码、名称、排序 |
 | `/admin/categories/{code}` | GET | 详情与编辑表单 |
 | `/admin/categories/{code}` | POST | 编辑名称、排序 |

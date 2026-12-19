@@ -21,16 +21,22 @@
 {{if eq .Data.Item.Status 0}}
 <form class="admin-form content-card" method="post" action="/admin/submissions/{{.Data.Item.ID}}/approve">
 <input type="hidden" name="csrf_token" value="{{.Data.CSRF}}">
-<label>内容 <textarea name="content" rows="4" required>{{.Data.Item.Content}}</textarea></label>
+<label>内容 <textarea name="content" rows="4" required>
+{{.Data.Form.Content}}</textarea></label>
 <label>分类
 <select name="category" required>
+{{$categoryAvailable := false}}
+{{range .Data.Categories}}{{if eq .Code $.Data.Form.CategoryCode}}{{$categoryAvailable = true}}{{break}}{{end}}{{end}}
+{{if not $categoryAvailable}}
+<option value="" selected disabled>{{if .Data.Form.CategoryCode}}当前分类不可用，请选择启用分类{{else}}请选择分类{{end}}</option>
+{{end}}
 {{range .Data.Categories}}
-<option value="{{.Code}}"{{if eq .Code $.Data.Item.CategoryCode}} selected{{end}}>{{.Name}} ({{.Code}})</option>
+<option value="{{.Code}}"{{if eq .Code $.Data.Form.CategoryCode}} selected{{end}}>{{.Name}} ({{.Code}})</option>
 {{end}}
 </select>
 </label>
-<label>出处 <input name="source" value="{{.Data.Item.Source}}"></label>
-<label>作者 <input name="author" value="{{.Data.Item.Author}}"></label>
+<label>出处 <input name="source" value="{{.Data.Form.Source}}"></label>
+<label>作者 <input name="author" value="{{.Data.Form.Author}}"></label>
 <button type="submit">通过</button>
 </form>
 <form class="action-card danger-zone" method="post" action="/admin/submissions/{{.Data.Item.ID}}/reject">
