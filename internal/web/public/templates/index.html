@@ -11,13 +11,31 @@
 <div class="reading-controls">
 <button type="button" id="random-btn">换一句</button>
 <button type="button" class="copy-action" id="copy-btn" disabled>复制</button>
+<button type="button" class="share-action" id="share-btn" aria-haspopup="dialog" aria-controls="share-dialog" disabled>分享</button>
 </div>
 <p class="reading-status" id="random-status" role="status" aria-live="polite"></p>
-<script type="application/json" id="category-names">{{.Data.CategoryJSON}}</script>
-<script src="/assets/random.js{{if .Site.AssetRev}}?v={{.Site.AssetRev}}{{end}}"></script>
 <noscript>
 <p class="hint">未启用 JavaScript。你仍可访问 <a href="{{.Data.APIURL}}">{{.Data.APIURL}}</a> 读取一句话。</p>
 </noscript>
 </section>
 </div>
+<dialog class="share-dialog" id="share-dialog" aria-labelledby="share-title" data-site-name="{{.Site.Name}}" data-site-english-name="{{.Site.EnglishName}}" data-public-origin="{{.Site.PublicOrigin}}">
+<div class="share-panel">
+<header class="share-header">
+<h2 id="share-title">分享图片</h2>
+<button type="button" class="share-close" id="share-close" aria-label="关闭" autofocus>×</button>
+</header>
+<div class="share-preview" id="share-preview" role="region" tabindex="0" aria-label="图片预览" hidden>
+<canvas id="share-image" role="img"></canvas>
+</div>
+<p class="share-message" id="share-message" role="status" hidden></p>
+<div class="share-actions">
+<a class="button" id="share-download" download="拾句.png" hidden>保存图片</a>
+<button type="button" class="button-secondary" id="share-native" hidden>系统分享</button>
+</div>
+</div>
+</dialog>
+<script type="application/json" id="category-names">{{.Data.CategoryJSON}}</script>
+<script src="/assets/random.js{{if .Site.AssetRev}}?v={{.Site.AssetRev}}{{end}}"></script>
+<script src="/assets/share.js{{if .Site.AssetRev}}?v={{.Site.AssetRev}}{{end}}"></script>
 {{end}}

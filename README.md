@@ -16,7 +16,7 @@
 
 ## 你可以用它做什么
 
-- 在首页随机展示一句话，并按分类和长度筛选。
+- 在首页随机读一句话，复制正文或保存为分享图片。
 - 让访客提交语句，由管理员审核后发布。
 - 在后台维护语句、分类、投稿、管理员和站点信息。
 - 导入原生 JSON 或 Hitokoto JSON，先预览再确认。
@@ -37,7 +37,7 @@ docker run -d \
   -e COOKIE_SECURE=false \
   -v quotewisp-data:/var/lib/quotewisp \
   --tmpfs /tmp:rw,noexec,nosuid,size=256m,uid=65532,gid=65532,mode=0700 \
-  maizihk/quotewisp:v1.0.2
+  maizihk/quotewisp:v1.1.0
 ```
 
 浏览器打开 `http://localhost:8080` 即可看到首页。
@@ -61,7 +61,7 @@ unset admin_password
 
 ## 日常使用
 
-首页提供随机一句，`/submit` 是访客投稿页面，`/docs` 提供可以直接复制的 API 示例，`/dataset` 可以查看并下载当前公开句子库。
+首页点击「分享」即可生成图片并保存。访客可到 `/submit` 投稿，在 `/docs` 按分类和长度试用接口、复制代码示例，或到 `/dataset` 查看更新时间并下载公开句子库。
 
 管理后台位于 `/admin/`，主要操作包括：
 
@@ -98,7 +98,7 @@ curl 'http://localhost:8080/api/v1?categories=original'
 更新前先备份数据卷。然后拉取新镜像并重新创建容器，继续挂载原来的 `quotewisp-data`：
 
 ```bash
-docker pull maizihk/quotewisp:v1.0.2
+docker pull maizihk/quotewisp:v1.1.0
 docker stop quotewisp
 docker rename quotewisp quotewisp-old
 ```
@@ -121,7 +121,7 @@ docker rm quotewisp-old
 
 - [在线演示](https://sent.andan.me/)
 - [Docker Hub 镜像](https://hub.docker.com/r/maizihk/quotewisp)
-- [v1.0.2 发布说明](https://github.com/maizihk/quotewisp/releases/tag/v1.0.2)
+- [v1.1.0 发布说明](https://github.com/maizihk/quotewisp/releases/tag/v1.1.0)
 - [导入文件格式](docs/import-format.md)
 
 ## 许可与数据来源

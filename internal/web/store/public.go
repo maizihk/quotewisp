@@ -7,8 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"time"
-
-	"sentence-api/internal/database"
 )
 
 type PublicCategory struct {
@@ -23,11 +21,12 @@ type RecentItem struct {
 }
 
 type PublicData struct {
-	Version    uint64
-	Categories []PublicCategory
-	Recent     []RecentItem
-	ExportJSON []byte
-	BuiltAt    time.Time
+	Version     uint64
+	PublishedAt time.Time
+	Categories  []PublicCategory
+	Recent      []RecentItem
+	ExportJSON  []byte
+	BuiltAt     time.Time
 }
 
 type exportCategory struct {
@@ -56,12 +55,11 @@ func (s *Store) BuildPublicData(ctx context.Context) (*PublicData, error) {
 	}
 	defer tx.Rollback()
 
-	version, err := database.DatasetVersion(ctx, tx)
-	if err != nil {
-		return nil, err
+	out := &PublicData{BuiltAt: time.Now().UTC(), Categories: []PublicCategory{}, Recent: []RecentItem{}}
+	if err := tx.QueryRowContext(ctx, "SELECT version, published_at FROM dataset_versions WHERE id = 1").
+		Scan(&out.Version, &out.PublishedAt); err != nil || out.Version == 0 {
+		return nil, errors.New("read public dataset version")
 	}
-
-	out := &PublicData{Version: version, BuiltAt: time.Now().UTC(), Categories: []PublicCategory{}, Recent: []RecentItem{}}
 
 	categoryOrder := "c.code COLLATE BINARY ASC"
 

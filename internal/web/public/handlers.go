@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"sentence-api/internal/web/store"
 )
@@ -22,10 +23,8 @@ type recentView struct {
 }
 
 type docsData struct {
-	Version        string
-	APIBase        string
-	APIBaseDisplay string
-	Categories     []categoryView
+	APIBase    string
+	Categories []categoryView
 }
 
 type categoryView struct {
@@ -36,6 +35,8 @@ type categoryView struct {
 type datasetPageData struct {
 	Version       string
 	SentenceCount uint64
+	CategoryCount int
+	PublishedAt   time.Time
 }
 
 func recentViews(data *store.PublicData) []recentView {
@@ -90,15 +91,9 @@ func (h *handler) getDocs(w http.ResponseWriter, r *http.Request) {
 		cats[i] = categoryView{Code: c.Code, Name: c.Name, Count: c.Count}
 	}
 	base := strings.TrimRight(h.renderer.Site().PublicOrigin, "/")
-	display := base
-	if display == "" {
-		display = "（当前站点，相对路径）"
-	}
 	h.renderer.HTML(w, r, h.docsPages, "docs", http.StatusOK, docsData{
-		Version:        strconv.FormatUint(data.Version, 10),
-		APIBase:        base,
-		APIBaseDisplay: display,
-		Categories:     cats,
+		APIBase:    base,
+		Categories: cats,
 	})
 }
 
@@ -111,6 +106,8 @@ func (h *handler) getDataset(w http.ResponseWriter, r *http.Request) {
 	h.renderer.HTML(w, r, h.datasetPages, "dataset", http.StatusOK, datasetPageData{
 		Version:       strconv.FormatUint(data.Version, 10),
 		SentenceCount: count,
+		CategoryCount: len(data.Categories),
+		PublishedAt:   data.PublishedAt,
 	})
 }
 

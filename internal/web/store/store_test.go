@@ -502,6 +502,24 @@ func TestCategoriesAndAdmins(t *testing.T) {
 	}
 }
 
+func TestPublicDataUsesPublicationTimeAcrossRebuilds(t *testing.T) {
+	st := store.New(testdb.Open(t))
+	ctx := t.Context()
+	const stamp = "2025-08-17 19:24:00"
+	if _, err := st.DB.ExecContext(ctx, "UPDATE dataset_versions SET published_at = ? WHERE id = 1", stamp); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		data, err := st.BuildPublicData(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := data.PublishedAt.UTC().Format(time.DateTime); got != stamp {
+			t.Fatalf("publication time = %q, want %q", got, stamp)
+		}
+	}
+}
+
 func TestSessionsAndPublicDataRetention(t *testing.T) {
 	sqlDB := testdb.Open(t)
 	st := store.New(sqlDB)

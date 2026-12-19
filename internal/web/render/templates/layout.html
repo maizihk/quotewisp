@@ -7,6 +7,11 @@
 <title>{{template "title" .}}{{.TitleSuffix}}</title>
 <link rel="icon" href="/favicon.ico{{if .Site.AssetRev}}?v={{.Site.AssetRev}}{{end}}">
 <link rel="stylesheet" href="/static/site.css{{if .Site.AssetRev}}?v={{.Site.AssetRev}}{{end}}">
+{{if eq .Page "index"}}
+<link rel="stylesheet" href="/static/share.css{{if .Site.AssetRev}}?v={{.Site.AssetRev}}{{end}}">
+{{else if or (eq .Page "docs") (eq .Page "submit") (eq .Page "dataset")}}
+<link rel="stylesheet" href="/static/pages.css{{if .Site.AssetRev}}?v={{.Site.AssetRev}}{{end}}">
+{{end}}
 <script src="/static/theme.js{{if .Site.AssetRev}}?v={{.Site.AssetRev}}{{end}}"></script>
 </head>
 <body{{if eq .Page "index"}} class="home-page"{{end}}>

@@ -2,14 +2,17 @@
 	'use strict';
 	var contentEl = document.getElementById('random-content');
 	var metaEl = document.getElementById('random-meta');
+	var quoteEl = document.getElementById('random');
 	var statusEl = document.getElementById('random-status');
 	var randomBtn = document.getElementById('random-btn');
 	var copyBtn = document.getElementById('copy-btn');
+	var shareBtn = document.getElementById('share-btn');
 	var requestNumber = 0;
 	var controller = null;
 	var currentText = '';
 	var copyTimer = null;
 	if (!contentEl || !randomBtn) return;
+	var reducedMotion = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 
 	function categoryNames() {
 		var el = document.getElementById('category-names');
@@ -34,6 +37,7 @@
 		randomBtn.disabled = loading;
 		randomBtn.textContent = loading ? '寻找中…' : '换一句';
 		copyBtn.disabled = loading || !currentText;
+		if (shareBtn) shareBtn.disabled = loading || !currentText;
 		if (loading) copyBtn.textContent = '复制';
 	}
 	function render(sentence) {
@@ -41,14 +45,20 @@
 		currentText = sentence.content;
 		copyBtn.textContent = '复制';
 		setContent(sentence.content);
+		var author = String(sentence.author || '').trim();
+		var source = String(sentence.source || '').trim();
+		var title = source.replace(/^《([\s\S]*)》$/, '$1').trim();
 		var credit = [];
-		if (sentence.author) credit.push(sentence.author);
-		if (sentence.source) credit.push('《' + sentence.source + '》');
+		if (author) credit.push(author);
+		if (title && source !== author && title !== author) credit.push('《' + title + '》');
 		var details = [];
 		if (credit.length) details.push('—— ' + credit.join(' · '));
 		if (sentence.category) details.push(names[sentence.category] || sentence.category);
 		metaEl.textContent = details.join('　');
-		copyBtn.disabled = false;
+		metaEl.scrollTop = 0;
+		if (quoteEl && typeof quoteEl.animate === 'function' && (!reducedMotion || !reducedMotion.matches)) {
+			quoteEl.animate([{ opacity: 0.68 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+		}
 		setStatus('');
 	}
 	function showError(message) {
@@ -57,7 +67,6 @@
 		copyBtn.textContent = '复制';
 		setContent(message);
 		metaEl.textContent = '';
-		copyBtn.disabled = true;
 	}
 	function loadRandom() {
 		requestNumber += 1;

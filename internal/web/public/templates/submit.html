@@ -2,25 +2,27 @@
 {{define "title"}}投稿{{end}}
 {{define "content"}}
 <div class="submit-page">
-<header class="page-intro submit-intro"><p class="page-eyebrow">分享一句话</p><h1>投稿</h1><p class="lead">写下内容与出处。审核通过后，内容会公开并进入可下载的句子库；联系方式仅审核可见。</p></header>
+<header class="page-intro submit-intro"><h1>投稿</h1><p class="lead">审核通过的投稿将加入公开句子库。</p></header>
 {{if .Data.FormError}}<p class="flash error" role="alert">{{.Data.FormError}}</p>{{end}}
 <form class="submit-form" method="post" action="/submit">
 <input type="hidden" name="form_token" value="{{.Data.FormToken}}">
 <div class="visually-hidden" tabindex="-1"><label>网站 <input type="text" name="website" autocomplete="off" tabindex="-1"></label></div>
-<section class="form-section form-primary" aria-labelledby="content-heading">
-<div class="form-section-heading"><h2 id="content-heading">句子信息</h2><p>内容和分类必填；出处与作者至少填写一项。</p></div>
-<label class="submit-wide">内容
-<textarea name="content" required rows="5" maxlength="1000" placeholder="1–1000 字">{{.Data.Values.Content}}</textarea>
-{{if index .Data.FieldErrors "content"}}<span class="field-error" role="alert">{{index .Data.FieldErrors "content"}}</span>{{end}}
-</label>
+<section class="form-section" aria-labelledby="content-heading">
+<h2 id="content-heading">句子信息</h2>
+<div class="submit-content">
+<div class="submit-content-heading"><label for="submission-content">内容</label><span class="label-note" id="submission-content-limit">最多 1000 字</span><output class="label-note" for="submission-content" data-content-limit="1000" aria-live="off" hidden></output></div>
+<textarea id="submission-content" name="content" required rows="5" maxlength="2000" aria-describedby="submission-content-limit{{if index .Data.FieldErrors "content"}} submission-content-error{{end}}"{{if index .Data.FieldErrors "content"}} aria-invalid="true"{{end}}>{{.Data.Values.Content}}</textarea>
+{{if index .Data.FieldErrors "content"}}<span class="field-error" id="submission-content-error" role="alert">{{index .Data.FieldErrors "content"}}</span>{{end}}
+</div>
+<label class="submit-category">分类<select name="category" required><option value="">请选择</option>{{range .Data.Categories}}<option value="{{.Code}}" {{if eq $.Data.Values.Category .Code}}selected{{end}}>{{.Name}}</option>{{end}}</select>{{if index .Data.FieldErrors "category"}}<span class="field-error" role="alert">{{index .Data.FieldErrors "category"}}</span>{{end}}</label>
 <div class="submit-grid">
-<label>出处<input name="source" value="{{.Data.Values.Source}}" placeholder="书名、作品或来源">{{if index .Data.FieldErrors "source"}}<span class="field-error" role="alert">{{index .Data.FieldErrors "source"}}</span>{{end}}</label>
-<label>作者<input name="author" value="{{.Data.Values.Author}}" placeholder="作者或创作者">{{if index .Data.FieldErrors "author"}}<span class="field-error" role="alert">{{index .Data.FieldErrors "author"}}</span>{{end}}</label>
-<label class="submit-wide">分类<select name="category" required><option value="">请选择</option>{{range .Data.Categories}}<option value="{{.Code}}" {{if eq $.Data.Values.Category .Code}}selected{{end}}>{{.Name}}</option>{{end}}</select>{{if index .Data.FieldErrors "category"}}<span class="field-error" role="alert">{{index .Data.FieldErrors "category"}}</span>{{end}}</label>
+<label>出处<input name="source" value="{{.Data.Values.Source}}" placeholder="书名、作品或来源" aria-describedby="submission-credit">{{if index .Data.FieldErrors "source"}}<span class="field-error" role="alert">{{index .Data.FieldErrors "source"}}</span>{{end}}</label>
+<label>作者<input name="author" value="{{.Data.Values.Author}}" aria-describedby="submission-credit">{{if index .Data.FieldErrors "author"}}<span class="field-error" role="alert">{{index .Data.FieldErrors "author"}}</span>{{end}}</label>
+<p class="submit-wide label-note" id="submission-credit">出处和作者至少填写一项。</p>
 </div>
 </section>
 <section class="form-section" aria-labelledby="source-heading">
-<div class="form-section-heading"><h2 id="source-heading">投稿人信息</h2><p>昵称公开显示，联系方式仅审核可见。</p></div>
+<h2 id="source-heading">投稿人信息</h2>
 <div class="submit-grid">
 <label>昵称（选填，公开显示）<input name="nickname" value="{{.Data.Values.Nickname}}" maxlength="32" placeholder="留空则显示匿名">{{if index .Data.FieldErrors "nickname"}}<span class="field-error" role="alert">{{index .Data.FieldErrors "nickname"}}</span>{{end}}</label>
 <label>联系方式（仅审核可见）<input name="contact" required value="{{.Data.Values.Contact}}" placeholder="邮箱、QQ 或微信等">{{if index .Data.FieldErrors "contact"}}<span class="field-error" role="alert">{{index .Data.FieldErrors "contact"}}</span>{{end}}</label>
@@ -32,11 +34,12 @@
 <label class="agree"><input type="checkbox" name="agree" {{if .Data.Values.Agree}}checked{{end}} required><span>我已阅读并同意上述条款</span></label>
 {{if index .Data.FieldErrors "agree"}}<span class="field-error" role="alert">{{index .Data.FieldErrors "agree"}}</span>{{end}}
 </fieldset>
-<div class="form-action"><button type="submit">提交投稿</button><span>提交后等待审核即可。</span></div>
+<div class="form-action"><button type="submit">提交投稿</button></div>
 </form>
 <section class="recent" aria-labelledby="recent-heading">
-<div class="section-heading"><h2 id="recent-heading">最近通过</h2><p>已经加入句子库的投稿</p></div>
+<div class="section-heading"><h2 id="recent-heading">最近通过</h2></div>
 {{if .Data.Recent}}<ul class="recent-list">{{range .Data.Recent}}<li><p class="recent-content">{{.Content}}</p><p class="meta">{{.CategoryName}} · {{.Nickname}}</p></li>{{end}}</ul>{{else}}<p class="empty">暂无最近通过的投稿。</p>{{end}}
 </section>
 </div>
+<script src="/assets/pages.js{{if .Site.AssetRev}}?v={{.Site.AssetRev}}{{end}}"></script>
 {{end}}

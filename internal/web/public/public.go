@@ -14,7 +14,7 @@ import (
 	"sentence-api/internal/web/store"
 )
 
-//go:embed templates/*.html assets/random.js LICENSE.txt
+//go:embed templates/*.html assets/*.js LICENSE.txt
 var embeddedFS embed.FS
 
 // Metrics records submission outcomes. Nil is a no-op.
@@ -120,6 +120,7 @@ var routeRules = []struct {
 	{regexp.MustCompile(`^/dataset/LICENSE\.txt$`), "/dataset/LICENSE.txt"},
 	{regexp.MustCompile(`^/dataset$`), "/dataset"},
 	{regexp.MustCompile(`^/static/`), "/static/*"},
+	{regexp.MustCompile(`^/assets/(random|pages|share)\.js$`), "/static/*"},
 	{regexp.MustCompile(`^/favicon\.ico$`), "/favicon.ico"},
 }
 

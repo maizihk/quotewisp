@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"net/netip"
 	"net/url"
+	"regexp"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -57,7 +58,8 @@ type testEnv struct {
 func newTestEnv(t *testing.T, limiter *ratelimit.Limiter) *testEnv {
 	t.Helper()
 	data := &store.PublicData{
-		Version: 42,
+		Version:     42,
+		PublishedAt: time.Date(2025, 8, 17, 19, 24, 0, 0, time.UTC),
 		Categories: []store.PublicCategory{
 			{Code: "original", Name: "原创", Count: 2},
 			{Code: "empty", Name: "空分类", Count: 0},
@@ -176,6 +178,28 @@ func withMiddleware(req *http.Request) *http.Request {
 	return out
 }
 
+func TestPublicPageResourcesLoad(t *testing.T) {
+	env := newTestEnv(t, nil)
+	localAsset := regexp.MustCompile(`(?:src|href)="(/(?:static|assets)/[^"]+)"`)
+	for _, page := range []string{"/", "/docs", "/submit", "/dataset"} {
+		resp := env.do(t, http.MethodGet, page, nil)
+		body, err := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if err != nil || resp.StatusCode != http.StatusOK {
+			t.Fatalf("GET %s: %d, %v", page, resp.StatusCode, err)
+		}
+		for _, match := range localAsset.FindAllSubmatch(body, -1) {
+			path := string(match[1])
+			asset := env.do(t, http.MethodGet, path, nil)
+			n, err := io.Copy(io.Discard, asset.Body)
+			asset.Body.Close()
+			if err != nil || asset.StatusCode != http.StatusOK || n == 0 || strings.HasPrefix(asset.Header.Get("Content-Type"), "text/html") {
+				t.Errorf("%s references invalid resource %s: %d, %v", page, path, asset.StatusCode, err)
+			}
+		}
+	}
+}
+
 func TestIndexRendersReaderAndNav(t *testing.T) {
 	env := newTestEnv(t, nil)
 	resp := env.do(t, http.MethodGet, "/", nil)
@@ -188,6 +212,7 @@ func TestIndexRendersReaderAndNav(t *testing.T) {
 		`class="home"`,
 		`class="home-page"`, `class="site-main home-main"`,
 		`src="/assets/random.js"`,
+		`src="/assets/share.js"`, `id="share-btn"`, `href="/static/share.css"`,
 		"https://example.com/api/v1",
 		`id="random-btn"`, "换一句",
 		`id="copy-btn"`, "复制", `id="random-status"`, `aria-live="polite"`, `data-length="short"`,
@@ -231,6 +256,7 @@ func TestDatasetPageShowsAttribution(t *testing.T) {
 	body, _ := io.ReadAll(resp.Body)
 	text := string(body)
 	for _, want := range []string{
+		"2025-08-18", "03:24",
 		"hitokoto-osc/sentences-bundle",
 		`target="_blank"`,
 		`rel="noopener noreferrer"`,

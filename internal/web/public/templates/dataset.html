@@ -2,9 +2,14 @@
 {{define "title"}}数据说明{{end}}
 {{define "content"}}
 <div class="dataset-page">
-<header class="page-intro"><p class="page-eyebrow">开放数据</p><h1>句子库</h1><p class="lead">下载本站当前公开的句子数据，或查看数据来源与许可。</p></header>
+<header class="page-intro"><h1>句子库</h1><p class="lead">下载本站当前公开的句子数据，或查看数据来源与许可。</p></header>
 <section class="dataset-overview" aria-labelledby="download-heading">
-<div class="dataset-version"><p><span>当前版本</span><strong>{{.Data.Version}}</strong></p><p><span>已发布语句</span><strong>{{.Data.SentenceCount}}</strong></p></div>
+<dl class="dataset-version">
+<div><dt>当前版本</dt><dd>{{.Data.Version}}</dd></div>
+<div><dt>已发布语句</dt><dd>{{.Data.SentenceCount}}</dd></div>
+<div><dt>启用分类</dt><dd>{{.Data.CategoryCount}}</dd></div>
+<div class="dataset-updated"><dt>更新时间{{if not .Data.PublishedAt.IsZero}}（UTC+8）{{end}}</dt><dd>{{if .Data.PublishedAt.IsZero}}暂未记录{{else}}<time datetime="{{.Data.PublishedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{formatTime .Data.PublishedAt}}</time>{{end}}</dd></div>
+</dl>
 <div class="dataset-download"><h2 id="download-heading">下载</h2><p>获取当前完整句子库。</p><a class="button" href="/dataset/sentences.json">下载 sentences.json</a></div>
 </section>
 <section class="dataset-details" aria-label="数据说明">

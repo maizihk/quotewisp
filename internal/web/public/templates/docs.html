@@ -2,18 +2,16 @@
 {{define "title"}}接口文档{{end}}
 {{define "content"}}
 {{$base := .Data.APIBase}}
-{{$cat := "a"}}
-{{if .Data.Categories}}{{$cat = (index .Data.Categories 0).Code}}{{end}}
 <div class="docs-page">
 <header class="page-intro">
-<p class="page-eyebrow">HTTP API</p>
 <h1>接口文档</h1>
-<p class="lead">读取随机语句和当前分类。示例基址：<code>{{.Data.APIBaseDisplay}}</code></p>
+<p class="lead">读取随机语句和当前分类。{{if $base}}示例基址为 <code>{{$base}}</code>。{{else}}示例请求当前站点。{{end}}</p>
 </header>
 <div class="docs-layout">
 <nav class="docs-toc" aria-label="本文目录">
 <p>本页目录</p>
 <a href="#examples">快速调用</a>
+<a href="#try-api">在线体验</a>
 <a href="#random">随机接口</a>
 <a href="#response">返回字段</a>
 <a href="#categories">分类列表</a>
@@ -23,9 +21,11 @@
 <article class="docs-content">
 <section id="examples" class="docs-section">
 <h2>快速调用</h2>
-<p>每个示例都可直接复制运行，并会检查 HTTP 状态和处理错误信息。</p>
+<p>将示例复制到浏览器控制台运行。每段代码都会检查 HTTP 状态并处理错误。</p>
 <div class="example-list">
-<section><h3>随机一条</h3><pre><code>(async () =&gt; {
+<section class="docs-example" data-example>
+<div class="example-heading"><h3>随机一条</h3><div class="example-actions"><span data-copy-status role="status"></span><button type="button" class="button-secondary" data-copy-example aria-label="复制随机一条示例" hidden>复制</button></div></div>
+<pre><code>(async () =&gt; {
   try {
     const response = await fetch('{{$base}}/api/v1');
     const body = await response.json();
@@ -37,7 +37,10 @@
     console.error('读取失败', error);
   }
 })();</code></pre></section>
-<section><h3>按分类随机</h3><pre><code>(async () =&gt; {
+{{if .Data.Categories}}{{$cat := (index .Data.Categories 0).Code}}
+<section class="docs-example" data-example>
+<div class="example-heading"><h3>按分类随机</h3><div class="example-actions"><span data-copy-status role="status"></span><button type="button" class="button-secondary" data-copy-example aria-label="复制按分类随机示例" hidden>复制</button></div></div>
+<pre><code>(async () =&gt; {
   try {
     const response = await fetch('{{$base}}/api/v1?categories={{$cat}}');
     const body = await response.json();
@@ -49,7 +52,9 @@
     console.error('读取失败', error);
   }
 })();</code></pre></section>
-<section><h3>限制长度</h3><pre><code>(async () =&gt; {
+<section class="docs-example" data-example>
+<div class="example-heading"><h3>限制长度</h3><div class="example-actions"><span data-copy-status role="status"></span><button type="button" class="button-secondary" data-copy-example aria-label="复制限制长度示例" hidden>复制</button></div></div>
+<pre><code>(async () =&gt; {
   try {
     const response = await fetch('{{$base}}/api/v1?categories={{$cat}}&amp;min_length=10&amp;max_length=1000');
     const body = await response.json();
@@ -61,6 +66,25 @@
     console.error('读取失败', error);
   }
 })();</code></pre></section>
+{{end}}
+</div>
+</section>
+<section id="try-api" class="docs-section">
+<h2>在线体验</h2>
+<div class="docs-playground">
+<form class="docs-playground-form" method="get" action="/api/v1" data-api-form hidden>
+<div class="docs-api-fields">
+<label>分类<select name="categories"><option value="">全部分类</option>{{range .Data.Categories}}<option value="{{.Code}}">{{.Name}}（{{.Code}}）</option>{{end}}</select></label>
+<label>最短长度<input type="number" name="min_length" min="0" max="1000" placeholder="0"></label>
+<label>最长长度<input type="number" name="max_length" min="0" max="1000" placeholder="30"></label>
+</div>
+<div class="docs-api-actions"><button type="submit">发送请求</button><code data-api-path>GET /api/v1</code></div>
+</form>
+<div class="docs-api-result" data-api-result hidden>
+<p data-api-status role="status"></p>
+<pre data-api-response tabindex="0" aria-label="接口响应" hidden><code></code></pre>
+</div>
+<p class="docs-api-direct"><a href="/api/v1">打开随机接口</a><a href="/api/v1/categories">打开分类接口</a></p>
 </div>
 </section>
 <section id="random" class="docs-section">
@@ -156,4 +180,5 @@
 </article>
 </div>
 </div>
+<script src="/assets/pages.js{{if .Site.AssetRev}}?v={{.Site.AssetRev}}{{end}}"></script>
 {{end}}
